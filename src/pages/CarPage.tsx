@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../App';
 import { num } from '../lib/utils';
 import PostCard from '../components/PostCard';
+import { CarPhoto } from '../components/Photo';
 import { Stars } from './Catalog';
 
 export default function CarPage() {
@@ -33,7 +34,7 @@ export default function CarPage() {
       <Link to="/cars" className="text-sm text-slate-400">← База машин</Link>
       <div className="card p-4 mt-2">
         <div className="flex gap-4 items-center">
-          <div className="w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-5xl shrink-0">{car.photoUrl || '🚗'}</div>
+          <CarPhoto url={car.photoUrl} className="w-20 h-20 rounded-2xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-5xl shrink-0" />
           <div className="min-w-0">
             <h1 className="text-lg font-bold leading-tight">{car.make} {car.model}</h1>
             <div className="text-sm text-slate-400">{car.year}{car.generation ? ` · ${car.generation}` : ''}{car.engine ? ` · ${car.engine}` : ''}</div>

@@ -11,6 +11,7 @@ import Garage from './pages/Garage';
 import PostEdit from './pages/PostEdit';
 import Post from './pages/Post';
 import Profile from './pages/Profile';
+import Analytics from './pages/Analytics';
 import Dealer from './pages/Dealer';
 import Login from './pages/Login';
 
@@ -46,6 +47,7 @@ function Inner() {
           <Route path="/garage/draft/:postId" element={<PostEdit />} />
           <Route path="/posts/:id" element={<Post />} />
           <Route path="/profile" element={<Profile />} />
+          <Route path="/analytics" element={<Analytics />} />
           <Route path="/dealer" element={<Dealer />} />
           <Route path="/login" element={<Login />} />
           <Route path="*" element={<div className="p-8 text-center text-slate-400">Страница не найдена</div>} />

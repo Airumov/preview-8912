@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
+import { CarPhoto } from '../components/Photo';
 
 export const Stars = ({ r }: { r?: number }) => (
   <span className="text-amber-400 text-sm tracking-tight">
@@ -39,7 +40,7 @@ export default function Catalog() {
       <div className="space-y-3">
         {items.map((c) => (
           <Link key={c.id} to={`/cars/${c.id}`} className="card p-4 flex gap-3 items-center active:bg-slate-900">
-            <div className="w-14 h-14 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-3xl shrink-0">{c.photoUrl || '🚗'}</div>
+            <CarPhoto url={c.photoUrl} className="w-14 h-14 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-3xl shrink-0" />
             <div className="min-w-0 flex-1">
               <div className="font-semibold truncate">{c.make} {c.model} <span className="text-slate-400 font-normal">{c.year}</span></div>
               <div className="text-xs text-slate-400 truncate">{c.engine || ''}{c.generation ? ` · ${c.generation}` : ''}</div>

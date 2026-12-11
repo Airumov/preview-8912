@@ -5,6 +5,7 @@ import { useAuth } from '../App';
 import type { Comment, Post } from '../lib/types';
 import { fmtDate, money, num, timeAgo } from '../lib/utils';
 import { CATS, DealerBadge } from '../components/PostCard';
+import { isImgUrl } from '../components/Photo';
 
 function CommentView({ c, all, onReply, onDelete, depth }: { c: Comment; all: Comment[]; onReply: (c: Comment) => void; onDelete: (c: Comment) => void; depth: number }) {
   const { user } = useAuth();
@@ -114,7 +115,7 @@ export default function Post() {
 
         {post.photos[0] && (
           <div className="mt-3">
-            {post.photos[0].startsWith('http')
+            {isImgUrl(post.photos[0])
               ? <img src={post.photos[0]} alt="" className="w-full max-h-96 object-cover" />
               : <div className="h-44 flex items-center justify-center text-7xl bg-gradient-to-br from-slate-800 to-slate-900">{post.photos[0]}</div>}
           </div>

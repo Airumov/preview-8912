@@ -5,6 +5,7 @@ import { compressImage } from '../lib/compress';
 import { useAuth } from '../App';
 import type { Car } from '../lib/types';
 import { fmtDate, num } from '../lib/utils';
+import { isImgUrl } from '../components/Photo';
 
 function AddCarModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const [form, setForm] = useState({ vin: '', make: '', model: '', year: '', generation: '', engine: '' });
@@ -120,7 +121,7 @@ export default function Garage() {
             <div key={c.id} className="card overflow-hidden">
               <div className="flex gap-3 p-4">
                 <label className="relative w-16 h-16 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 flex items-center justify-center text-4xl shrink-0 overflow-hidden cursor-pointer" title="Загрузить фото авто">
-                  {c.photoUrl && (c.photoUrl.startsWith('http') || c.photoUrl.startsWith('/uploads'))
+                  {c.photoUrl && isImgUrl(c.photoUrl)
                     ? <img src={c.photoUrl} className="w-full h-full object-cover" alt="" />
                     : (c.photoUrl || '🚗')}
                   <span className="absolute bottom-0 right-0 bg-orange-500 rounded-tl-lg px-1 text-[10px] leading-4">📷</span>

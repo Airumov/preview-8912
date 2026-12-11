@@ -4,6 +4,7 @@ import type { Post } from '../lib/types';
 import { api } from '../lib/api';
 import { useAuth } from '../App';
 import { timeAgo, money, num } from '../lib/utils';
+import { isImgUrl } from './Photo';
 
 export const CATS: Record<string, string> = { service: 'ТО и сервис', tuning: 'Тюнинг', purchases: 'Покупки', other: 'Разное' };
 const CAT_COLORS: Record<string, string> = {
@@ -15,7 +16,7 @@ const CAT_COLORS: Record<string, string> = {
 
 export function Cover({ photo, className = 'h-40' }: { photo?: string; className?: string }) {
   if (!photo) return null;
-  return photo.startsWith('http') ? (
+  return isImgUrl(photo) ? (
     <img src={photo} alt="" className={'w-full object-cover ' + className} />
   ) : (
     <div className={'w-full flex items-center justify-center text-6xl bg-gradient-to-br from-slate-800 to-slate-900 ' + className}>{photo}</div>

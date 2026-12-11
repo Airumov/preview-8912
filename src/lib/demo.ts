@@ -3,8 +3,54 @@
 import type { Comment, Post } from './types';
 
 const LS = 'ippodrom_demo_db';
-const PHOTO = (s: string) => `https://picsum.photos/seed/${s}/600/338`;
 const DAY = 864e5;
+
+// --- Встроенные SVG-фото (data-URL): работают офлайн, извне ничего не грузится ---
+const PALETTES = [
+  ['#0f172a', '#1e293b', '#334155'],
+  ['#1a1033', '#2e1a47', '#4c1d95'],
+  ['#0c1a12', '#143d24', '#166534'],
+  ['#0f1b2d', '#1e3a5f', '#0c4a6e'],
+  ['#2d0f0f', '#6b2411', '#9a3412'],
+];
+const THEME_EMOJI: [RegExp, string][] = [
+  [/service|то\d|визит/i, '🔧'],
+  [/wheel|зим|шин/i, '🛞'],
+  [/tuning|тюн/i, '⚙️'],
+  [/promo|акци|дилер/i, '🎉'],
+  [/purchas|покуп/i, '🛒'],
+];
+const CAR_EMOJI = ['🚗', '🚙', '🏎️', '🚘', '🚕'];
+
+function hashStr(s: string) {
+  let h = 0;
+  for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) >>> 0;
+  return h;
+}
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+export function demoPhoto(seed: string, label?: string): string {
+  const h = hashStr(seed || 'car');
+  const p = PALETTES[h % PALETTES.length];
+  const th = THEME_EMOJI.find(([re]) => re.test(seed));
+  const emoji = th ? th[1] : CAR_EMOJI[h % CAR_EMOJI.length];
+  const rot = ((h >> 3) % 21) - 10;
+  const svg =
+    '<svg xmlns="http://www.w3.org/2000/svg" width="600" height="338" viewBox="0 0 600 338">' +
+    '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">' +
+    `<stop offset="0" stop-color="${p[0]}"/><stop offset="0.55" stop-color="${p[1]}"/><stop offset="1" stop-color="${p[2]}"/>` +
+    '</linearGradient></defs>' +
+    '<rect width="600" height="338" fill="url(#g)"/>' +
+    `<circle cx="${80 + (h % 90)}" cy="60" r="130" fill="#ffffff" opacity="0.05"/>` +
+    `<circle cx="${480 - (h % 70)}" cy="300" r="110" fill="#ffffff" opacity="0.04"/>` +
+    `<text x="300" y="178" font-size="104" text-anchor="middle" transform="rotate(${rot} 300 169)">${emoji}</text>` +
+    (label ? `<text x="300" y="312" font-size="17" fill="#8fa0b3" text-anchor="middle" font-family="Arial, sans-serif" letter-spacing="3">${esc(label.toUpperCase())}</text>` : '') +
+    '</svg>';
+  return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+}
+export const demoCarPhoto = (make: string, model: string) => demoPhoto(`${make}${model}`, `${make} ${model}`);
+export const PHOTO = (s: string) => demoPhoto(s);
+
 const iso = (d: number) => new Date(d).toISOString();
 
 let db: any = null;
@@ -38,16 +84,16 @@ function enrich(p: any, uid: number) {
 function seedDemo() {
   const now = Date.now();
   const users = [
-    { id: 1, name: 'Михаил Соколов', phone: '+79001234567', email: 'mihail@demo.ru', avatarUrl: '🧔', dealerStatus: 'vip', role: 'admin' },
+    { id: 1, name: 'Артём Павлович', phone: '+79001234567', email: 'mihail@demo.ru', avatarUrl: '🧔', dealerStatus: 'vip', role: 'admin' },
     { id: 2, name: 'Илья Ким', phone: '+79005557777', email: null, avatarUrl: '🙂', dealerStatus: 'none', role: 'user' },
     { id: 3, name: 'Анна Орлова', phone: null, email: 'anna@demo.ru', avatarUrl: '👩‍🦰', dealerStatus: 'client', role: 'user' },
     { id: 4, name: 'Пётр Ветров', phone: null, email: 'petr@demo.ru', avatarUrl: '👨‍💻', dealerStatus: 'vip', role: 'user' },
   ];
   const cars = [
-    { id: 1, ownerId: 1, vin: 'WBA00000000000001', make: 'BMW', model: 'X5', year: 2021, generation: 'G05', engine: '3.0d (249 л.с.)', photoUrl: '🚙', status: 'current', mileage: 45200, lastServiceAt: iso(now - 3 * DAY), isPublic: true },
-    { id: 2, ownerId: 2, vin: 'JTN00000000000002', make: 'Toyota', model: 'Camry', year: 2022, generation: 'XV70', engine: '2.5 (200 л.с.)', photoUrl: '🚗', status: 'current', mileage: 18700, lastServiceAt: iso(now - 5 * DAY), isPublic: true },
-    { id: 3, ownerId: 3, vin: 'XTA00000000000003', make: 'Lada', model: 'Vesta SW Cross', year: 2019, generation: 'GAC', engine: '1.8 (122 л.с.)', photoUrl: '🚘', status: 'current', mileage: 98400, lastServiceAt: iso(now - 40 * DAY), isPublic: true },
-    { id: 4, ownerId: 4, vin: 'TMB00000000000004', make: 'Skoda', model: 'Octavia', year: 2021, generation: 'IV', engine: '1.4 TSI', photoUrl: '🚕', status: 'current', mileage: 62300, lastServiceAt: iso(now - 70 * DAY), isPublic: true },
+    { id: 1, ownerId: 1, vin: 'WBA00000000000001', make: 'BMW', model: 'X5', year: 2021, generation: 'G05', engine: '3.0d (249 л.с.)', photoUrl: demoCarPhoto('BMW', 'X5'), status: 'current', mileage: 45200, lastServiceAt: iso(now - 3 * DAY), isPublic: true },
+    { id: 2, ownerId: 2, vin: 'JTN00000000000002', make: 'Toyota', model: 'Camry', year: 2022, generation: 'XV70', engine: '2.5 (200 л.с.)', photoUrl: demoCarPhoto('Toyota', 'Camry'), status: 'current', mileage: 18700, lastServiceAt: iso(now - 5 * DAY), isPublic: true },
+    { id: 3, ownerId: 3, vin: 'XTA00000000000003', make: 'Lada', model: 'Vesta SW Cross', year: 2019, generation: 'GAC', engine: '1.8 (122 л.с.)', photoUrl: demoCarPhoto('Lada', 'Vesta SW Cross'), status: 'current', mileage: 98400, lastServiceAt: iso(now - 40 * DAY), isPublic: true },
+    { id: 4, ownerId: 4, vin: 'TMB00000000000004', make: 'Skoda', model: 'Octavia', year: 2021, generation: 'IV', engine: '1.4 TSI', photoUrl: demoCarPhoto('Skoda', 'Octavia'), status: 'current', mileage: 62300, lastServiceAt: iso(now - 70 * DAY), isPublic: true },
   ];
   const posts = [
     { id: 1, carId: 1, authorId: 1, status: 'published', category: 'service', isPromo: false, title: 'ТО-4 у дилера: 45 000 км без сюрпризов', text: 'Проехал 45 тысяч — плановое ТО у дилера. Масло, фильтры, диагностика подвески. Пробег скинули в учётку 1С автоматически, черновик пришёл в приложение.', photos: [PHOTO('ippodrom-x5-service')], tags: ['bmw', 'то4'], mileage: 45200, hideCosts: false, works: [{ name: 'Замена масла ДВС', cost: 8900 }, { name: 'Замена салонного фильтра', cost: 2400 }], parts: [{ name: 'Масляный фильтр', cost: 1200 }], totalCost: 12500, orderNumber: 'ЗН-2026-1180', visitDate: iso(now - 3 * DAY), views: 87, publishedAt: iso(now - 3 * DAY), createdAt: iso(now - 3 * DAY) },
@@ -73,17 +119,32 @@ function seedDemo() {
   save();
 }
 
+// SVG data-URL сохраняем (они маленькие); blob и обычные data-фото при сохранении — эмодзи.
 const sanitize = (v: any): any => {
-  if (typeof v === 'string') return /^(blob:|data:)/.test(v) ? '🚗' : v;
+  if (typeof v === 'string') return /^(blob:)/.test(v) || (/^data:/.test(v) && !v.startsWith('data:image/svg')) ? '🚗' : v;
   if (Array.isArray(v)) return v.map(sanitize);
   if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, sanitize(x)]));
+  return v;
+};
+// Миграция старых данных: '/uploads/…' и blob не живут офлайн — заменяем на встроенные заглушки.
+const revive = (v: any): any => {
+  if (typeof v === 'string') {
+    if (v.startsWith('/uploads/')) return demoPhoto('legacy' + hashStr(v));
+    if (v.startsWith('blob:')) return '🚗';
+    return v;
+  }
+  if (Array.isArray(v)) return v.map(revive);
+  if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, revive(x)]));
   return v;
 };
 function save() { try { localStorage.setItem(LS, JSON.stringify(sanitize(db))); } catch {} }
 function load() {
   if (db) return;
   try { db = JSON.parse(localStorage.getItem(LS) || 'null'); } catch { db = null; }
+  if (db && db.users) db = revive(db);
   if (!db || !db.users) seedDemo();
+  const admin = db.users.find((u: any) => u.id === 1);
+  if (admin && admin.name === 'Михаил Соколов') admin.name = 'Артём Павлович'; // дефолтное имя демо-аккаунта
 }
 function nextId() { return ++db.seq; }
 const findUser = () => db.users.find((u: any) => u.id === Number(localStorage.getItem('ippodrom_uid') || 0));
