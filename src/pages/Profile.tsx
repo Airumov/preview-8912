@@ -4,6 +4,7 @@ import { api } from '../lib/api';
 import { useAuth } from '../App';
 import type { Car } from '../lib/types';
 import { num } from '../lib/utils';
+import { Car as CarIcon, FileCheck, Gauge } from 'lucide-react';
 
 const AVATARS = ['🙂', '🧔', '👩‍🦰', '🧑', '👱', '👨‍💻', '👩‍🔧', '🏍'];
 const STATUS: Record<string, string> = { none: 'Не клиент дилера', client: 'Клиент дилерского центра', vip: 'VIP-клиент' };
@@ -54,7 +55,7 @@ export default function Profile() {
       const r = await api.simulate1c(car.id);
       setTestResult({
         ok: true,
-        text: `✅ Черновик №${r.draftId} создан: ${car.make} ${car.model}, заказ-наряд ${r.orderNumber}, пробег ${r.mileage} км. Проверьте Конюшню — там бейдж «Новый визит из 1С».`,
+        text: `✅ Черновик №${r.draftId} создан: ${car.make} ${car.model}, заказ-наряд ${r.orderNumber}, пробег ${r.mileage} км. Проверьте Паркинг — там бейдж «Новый заказ-наряд из 1С».`,
         draftId: r.draftId,
       });
       api.cars('current').then(setCars).catch(() => {});
@@ -85,9 +86,9 @@ export default function Profile() {
       </div>
 
       <div className="grid grid-cols-3 gap-2 mt-3 text-center">
-        <div className="card py-3"><div className="text-lg font-bold">{cars.length}</div><div className="text-[11px] text-slate-400">авто в конюшне</div></div>
-        <div className="card py-3"><div className="text-lg font-bold">{cars.reduce((s, c) => s + (c.drafts || 0), 0)}</div><div className="text-[11px] text-slate-400">черновиков из 1С</div></div>
-        <div className="card py-3"><div className="text-lg font-bold">{cars.length ? num(Math.max(...cars.map((c) => c.mileage))) : '—'}</div><div className="text-[11px] text-slate-400">макс. пробег</div></div>
+        <div className="card py-3"><CarIcon size={16} className="mx-auto text-orange-400 mb-1" /><div className="text-lg font-bold">{cars.length}</div><div className="text-[11px] text-slate-400">авто в паркинге</div></div>
+        <div className="card py-3"><FileCheck size={16} className="mx-auto text-emerald-400 mb-1" /><div className="text-lg font-bold">{cars.reduce((s, c) => s + (c.drafts || 0), 0)}</div><div className="text-[11px] text-slate-400">черновиков из 1С</div></div>
+        <div className="card py-3"><Gauge size={16} className="mx-auto text-amber-300 mb-1" /><div className="text-lg font-bold">{cars.length ? num(Math.max(...cars.map((c) => c.mileage))) : '—'}</div><div className="text-[11px] text-slate-400">макс. пробег</div></div>
       </div>
 
       <div className="card mt-3">
@@ -98,9 +99,9 @@ export default function Profile() {
         {showAdmin && (
           <div className="px-3.5 pb-3.5 space-y-3">
             <div>
-              <label className="label">Авто из конюшни для теста</label>
+              <label className="label">Авто из паркинга для теста</label>
               <select className="input" value={testCarId ?? ''} onChange={(e) => setTestCarId(Number(e.target.value))}>
-                {cars.length === 0 && <option value="">Нет авто в текущей конюшне</option>}
+                {cars.length === 0 && <option value="">Нет авто в текущем паркинге</option>}
                 {cars.map((c) => (
                   <option key={c.id} value={c.id}>{c.make} {c.model} · {num(c.mileage)} км{c.vin ? ` · VIN ${c.vin}` : ''}</option>
                 ))}
@@ -132,7 +133,7 @@ export default function Profile() {
         {['dealer', 'admin'].includes(user.role || '') && (
           <Link to="/dealer" className="btn-ghost w-full block text-center mt-3">📊 Панель дилера</Link>
         )}
-        {user.dealerStatus !== 'none' ? 'Данные дилера подтягиваются из 1С автоматически' : 'Станьте клиентом дилерского центра — и сервисные визиты будут появляться в Конюшне автоматически'}
+        {user.dealerStatus !== 'none' ? 'Данные дилера подтягиваются из 1С автоматически' : 'Станьте клиентом дилерского центра — и сервисные визиты будут появляться в Паркинге автоматически'}
       </div>
     </div>
   );

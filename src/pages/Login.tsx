@@ -38,7 +38,7 @@ export default function Login() {
       <div className="text-center mb-8">
         <div className="text-6xl mb-3">🏎</div>
         <h1 className="text-2xl font-bold">Ипподром</h1>
-        <p className="text-slate-400 text-sm mt-1">Конюшня, бортжурнал и сервисная история от вашего дилера</p>
+        <p className="text-slate-400 text-sm mt-1">Паркинг, бортжурнал и сервисная история от вашего дилера</p>
       </div>
 
       <div className="card p-4 space-y-3">

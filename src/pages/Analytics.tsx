@@ -1,10 +1,11 @@
-// Анализ рынка: официальная статистика ЭПТС (новые легковые PC), 49-я неделя 2026.
+// Анализ рынка: официальная статистика ЭПТС — новые легковые PC (49-я неделя 2026).
+import { useState } from 'react';
+import { Award, BarChart3, Calendar, MapPin, TrendingUp } from 'lucide-react';
 import { num } from '../lib/utils';
 
 const PERIOD = '49-я неделя 2026 · 30.11 – 06.12.2026';
 
-type Week = { w: number; v: number; tag?: string };
-const WEEKS: Week[] = [
+const WEEKS = [
   { w: 40, v: 33191, tag: 'пик года' },
   { w: 47, v: 24801, tag: 'дно' },
   { w: 48, v: 28698 },
@@ -44,143 +45,150 @@ const LEADERS: Region[] = [
 ];
 const MAX_REGION = 4083;
 
-const pct = (v: number) => (v >= 0 ? '+' : '−') + Math.abs(v).toLocaleString('ru-RU', { maximumFractionDigits: 1 }) + '%';
-
-const Delta = ({ v }: { v: number }) => (
-  <span className={'text-[10px] px-1.5 py-0.5 rounded-full whitespace-nowrap ' + (v >= 0 ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300')}>
-    {pct(v)}
-  </span>
-);
-
+const pct = (v: number) => (v > 0 ? '+' : '') + v.toFixed(1).replace('.', ',') + '%';
 const fmtShare = (s: number | null) => (s == null ? '—' : s.toFixed(1).replace('.', ',') + '%');
 
+function Delta({ v }: { v: number | null }) {
+  if (v == null) return null;
+  const good = v >= 0;
+  return (
+    <span className={'text-[10px] px-1.5 py-0.5 rounded-full ' + (good ? 'bg-emerald-500/15 text-emerald-300' : 'bg-red-500/15 text-red-300')}>{pct(v)}</span>
+  );
+}
+
+const MEDAL = ['text-amber-400', 'text-zinc-300', 'text-orange-500'];
+
 export default function Analytics() {
+  const [tab, setTab] = useState(0);
+
   return (
     <div>
-      <div className="mb-4">
-        <h1 className="text-xl font-bold">Анализ рынка</h1>
-        <div className="text-xs text-slate-400 mt-0.5">Официальная статистика ЭПТС · новые легковые PC · {PERIOD}</div>
+      <div className="mb-4 flex items-center gap-2">
+        <BarChart3 size={20} className="text-orange-400 shrink-0" />
+        <div>
+          <h1 className="text-xl font-bold leading-tight">Анализ рынка</h1>
+          <div className="text-xs text-slate-400 flex items-center gap-1 mt-0.5"><Calendar size={11} /> {PERIOD}</div>
+        </div>
       </div>
 
-      {/* KPI по РФ */}
+      {/* KPI */}
       <div className="grid grid-cols-2 gap-2">
-        <div className="card p-3.5">
-          <div className="text-[11px] text-slate-400">Продажи за неделю · РФ</div>
+        <div className="card p-3.5 bg-gradient-to-br from-orange-500/20 via-zinc-900/60 to-zinc-900/60 border-orange-500/20">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-300"><TrendingUp size={13} className="text-orange-400" /> Продажи за неделю · РФ</div>
           <div className="text-2xl font-bold mt-1 leading-tight">{num(29795)} <span className="text-sm font-normal text-slate-400">шт.</span></div>
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            <Delta v={3.8} />
-            <Delta v={-17.3} />
-          </div>
+          <div className="flex flex-wrap gap-1.5 mt-2"><Delta v={3.8} /><Delta v={-17.3} /></div>
           <div className="text-[10px] text-slate-500 mt-1.5">к 48-й неделе · к АППГ</div>
         </div>
-        <div className="card p-3.5">
-          <div className="text-[11px] text-slate-400">С начала года · РФ</div>
+        <div className="card p-3.5 bg-gradient-to-br from-emerald-500/15 via-zinc-900/60 to-zinc-900/60 border-emerald-500/20">
+          <div className="flex items-center gap-1.5 text-[11px] text-slate-300"><BarChart3 size={13} className="text-emerald-400" /> С начала года · РФ</div>
           <div className="text-2xl font-bold mt-1 leading-tight">{num(1250271)} <span className="text-sm font-normal text-slate-400">шт.</span></div>
-          <div className="flex flex-wrap gap-1.5 mt-2">
-            <Delta v={1.9} />
-          </div>
+          <div className="flex flex-wrap gap-1.5 mt-2"><Delta v={1.9} /></div>
           <div className="text-[10px] text-slate-500 mt-1.5">к АППГ</div>
         </div>
       </div>
 
-      {/* Динамика по неделям */}
+      {/* Динамика недель */}
       <div className="card mt-3 p-4">
-        <div className="flex items-center justify-between mb-3">
-          <div className="text-sm font-semibold">Динамика по неделям</div>
-          <span className="text-[11px] text-emerald-300">📈 рост 2 недели подряд</span>
+        <div className="text-sm font-semibold mb-3">Динамика продаж, шт./нед.</div>
+        <div className="flex items-end gap-2 h-24">
+          {WEEKS.map((wk) => (
+            <div key={wk.w} className="flex-1 flex flex-col items-center justify-end h-full">
+              <div className="text-[10px] text-slate-400 mb-1">{num(wk.v)}</div>
+              <div
+                className={'w-full rounded-t-lg ' + (wk.tag === 'сейчас' ? 'bg-gradient-to-t from-orange-600 to-orange-400' : 'bg-zinc-700')}
+                style={{ height: Math.max(6, Math.round((wk.v / MAX_WEEK) * 72)) + 'px' }}
+              />
+              <div className="text-[10px] text-slate-500 mt-1">{wk.w}н.{wk.tag ? ` · ${wk.tag}` : ''}</div>
+            </div>
+          ))}
         </div>
-        <div className="space-y-2">
-          {WEEKS.map((w) => (
-            <div key={w.w} className="flex items-center gap-2">
-              <span className="text-[11px] text-slate-400 w-8 shrink-0">{w.w}-я</span>
-              <div className="flex-1 h-5 rounded-md bg-slate-800/60 overflow-hidden">
-                <div
-                  className={'h-full rounded-md ' + (w.w === 49 ? 'bg-gradient-to-r from-orange-500 to-amber-400' : 'bg-sky-500/50')}
-                  style={{ width: Math.round((w.v / MAX_WEEK) * 100) + '%' }}
-                />
+      </div>
+
+      {/* Сегмент-контрол с вкладками */}
+      <div className="card mt-3 p-4">
+        <div className="flex gap-1 p-1 rounded-xl bg-zinc-800/60 border border-white/5 mb-3">
+          {['ТОП-10 марок', 'ТОП-5 моделей', 'Регионы РФ'].map((t, i) => (
+            <button key={t} onClick={() => setTab(i)}
+              className={'flex-1 text-xs py-1.5 rounded-lg transition-colors ' + (tab === i ? 'bg-orange-500 text-white font-medium' : 'text-zinc-400 hover:text-zinc-200')}>
+              {t}
+            </button>
+          ))}
+        </div>
+
+        {tab === 0 && (
+          <div>
+            {BRANDS.map((b, i) => {
+              const width = Math.round((b.share ?? (b.v / BRANDS[0].v * 100)) / 18.4 * 100);
+              return (
+                <div key={b.name} className="py-2 border-b border-white/5 last:border-0">
+                  <div className="flex items-center gap-2">
+                    {i < 3 ? <Award size={14} className={MEDAL[i] + ' shrink-0'} /> : <span className="text-[11px] w-4 text-slate-500 shrink-0 text-center">{i + 1}</span>}
+                    <span className="text-xs font-medium flex-1 min-w-0 truncate">{b.name}</span>
+                    <span className="text-xs text-zinc-300 w-12 text-right shrink-0">{num(b.v)}</span>
+                    <span className="text-[10px] text-slate-500 w-10 text-right shrink-0">{fmtShare(b.share)}</span>
+                    <span className="w-11 flex justify-end shrink-0">{b.delta != null && <Delta v={b.delta} />}</span>
+                  </div>
+                  <div className="h-1.5 rounded-full bg-zinc-800/60 overflow-hidden mt-1.5 ml-6">
+                    <div className="h-full rounded-full bg-gradient-to-r from-sky-600 to-sky-400" style={{ width: width + '%' }} />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        )}
+
+        {tab === 1 && (
+          <div>
+            {MODELS.map((m, i) => (
+              <div key={m.name} className="flex items-center gap-2 py-2 border-b border-white/5 last:border-0">
+                {i < 3 ? <Award size={14} className={MEDAL[i] + ' shrink-0'} /> : <span className="text-[11px] w-4 text-slate-500 shrink-0 text-center">{i + 1}</span>}
+                <span className="text-xs font-medium flex-1 min-w-0 truncate">{m.name}</span>
+                <span className="text-xs text-zinc-300 w-12 text-right shrink-0">{num(m.v)}</span>
+                <span className="w-11 flex justify-end shrink-0">{m.delta != null && <Delta v={m.delta} />}</span>
               </div>
-              <span className="text-xs w-24 text-right shrink-0 whitespace-nowrap">
-                {num(w.v)}
-                {w.tag && <span className="text-[10px] text-slate-500 ml-1">· {w.tag}</span>}
-              </span>
-            </div>
-          ))}
-        </div>
-        <div className="text-[10px] text-slate-500 mt-2.5">
-          Максимум года — 40-я неделя ({num(33191)} шт.), минимум — 47-я ({num(24801)} шт.); далее две недели уверенного роста.
-        </div>
-      </div>
-
-      {/* ТОП-10 марок */}
-      <div className="card mt-3 p-4">
-        <div className="text-sm font-semibold mb-1">ТОП-10 марок недели</div>
-        <div>
-          {BRANDS.map((b, i) => (
-            <div key={b.name} className="flex items-center gap-2 py-1.5 border-b border-slate-800 last:border-0">
-              <span className={'text-[11px] w-4 text-right shrink-0 ' + (i < 3 ? 'text-amber-300 font-bold' : 'text-slate-500')}>{i + 1}</span>
-              <span className="text-xs font-medium flex-1 min-w-0 truncate">{b.name}</span>
-              <span className="text-xs text-slate-300 w-12 text-right shrink-0">{num(b.v)}</span>
-              <span className="text-[10px] text-slate-500 w-9 text-right shrink-0">{fmtShare(b.share)}</span>
-              <span className="w-11 flex justify-end shrink-0">{b.delta != null && <Delta v={b.delta} />}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* ТОП-5 моделей */}
-      <div className="card mt-3 p-4">
-        <div className="text-sm font-semibold mb-1">ТОП-5 моделей недели</div>
-        <div>
-          {MODELS.map((m, i) => (
-            <div key={m.name} className="flex items-center gap-2 py-1.5 border-b border-slate-800 last:border-0">
-              <span className="text-[11px] w-4 text-right shrink-0 text-amber-300 font-bold">{i + 1}</span>
-              <span className="text-sm flex-1 min-w-0 truncate">{m.name}</span>
-              <span className="text-xs text-slate-300 shrink-0">{num(m.v)} шт.</span>
-              <span className="w-11 flex justify-end shrink-0">{m.delta != null && <Delta v={m.delta} />}</span>
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* Пермский край */}
-      <div className="card mt-3 p-4 border border-orange-500/40">
-        <div className="flex items-center gap-2 mb-2.5">
-          <span className="text-sm font-semibold text-orange-300">Пермский край</span>
-          <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300">12-е место в РФ</span>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          <div className="flex-1 min-w-[96px] rounded-xl bg-slate-800/50 py-2.5 px-2 text-center">
-            <div className="text-lg font-bold">{num(575)}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">за неделю · <span className="text-emerald-300">+4,0%</span> к 48-й</div>
+            ))}
           </div>
-          <div className="flex-1 min-w-[96px] rounded-xl bg-slate-800/50 py-2.5 px-2 text-center">
-            <div className="text-lg font-bold">1,93%</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">доля рынка РФ</div>
-          </div>
-          <div className="flex-1 min-w-[96px] rounded-xl bg-slate-800/50 py-2.5 px-2 text-center">
-            <div className="text-lg font-bold">{num(24128)}</div>
-            <div className="text-[10px] text-slate-400 mt-0.5">с начала года · <span className="text-emerald-300">+3,4%</span> к АППГ</div>
-          </div>
-        </div>
-      </div>
+        )}
 
-      {/* Лидеры недели */}
-      <div className="card mt-3 p-4">
-        <div className="text-sm font-semibold mb-3">Лидеры недели, шт.</div>
-        <div className="space-y-2">
-          {LEADERS.map((r) => (
-            <div key={r.name} className="flex items-center gap-2">
-              <span className={'text-xs w-36 shrink-0 truncate ' + (r.mine ? 'text-orange-300 font-medium' : 'text-slate-300')}>{r.name}</span>
-              <div className="flex-1 h-4 rounded-md bg-slate-800/60 overflow-hidden">
-                <div
-                  className={'h-full rounded-md ' + (r.mine ? 'bg-gradient-to-r from-orange-500 to-amber-400' : 'bg-sky-500/50')}
-                  style={{ width: Math.round((r.v / MAX_REGION) * 100) + '%' }}
-                />
+        {tab === 2 && (
+          <div>
+            <div className="rounded-xl p-[1px] bg-gradient-to-r from-orange-500/60 to-amber-400/30 mb-3">
+              <div className="rounded-xl bg-orange-500/10 p-3">
+                <div className="flex items-center gap-2 mb-2">
+                  <MapPin size={14} className="text-orange-300" />
+                  <span className="text-sm font-semibold text-orange-300">Пермский край</span>
+                  <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-orange-500/15 text-orange-300 ml-auto shrink-0">12-е место в РФ</span>
+                </div>
+                <div className="flex flex-wrap gap-2">
+                  <div className="flex-1 min-w-[92px] rounded-xl bg-zinc-900/70 border border-white/5 py-2.5 px-2 text-center">
+                    <div className="text-lg font-bold">{num(575)}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">за неделю · <span className="text-emerald-300">+4,0%</span> к 48-й</div>
+                  </div>
+                  <div className="flex-1 min-w-[92px] rounded-xl bg-zinc-900/70 border border-white/5 py-2.5 px-2 text-center">
+                    <div className="text-lg font-bold">1,93%</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">доля рынка РФ</div>
+                  </div>
+                  <div className="flex-1 min-w-[92px] rounded-xl bg-zinc-900/70 border border-white/5 py-2.5 px-2 text-center">
+                    <div className="text-lg font-bold">{num(24128)}</div>
+                    <div className="text-[10px] text-slate-400 mt-0.5">с начала года · <span className="text-emerald-300">+3,4%</span> к АППГ</div>
+                  </div>
+                </div>
               </div>
-              <span className="text-xs w-12 text-right shrink-0">{num(r.v)}</span>
             </div>
-          ))}
-        </div>
+            <div className="text-xs text-slate-400 mb-2">Лидеры недели, шт.</div>
+            {LEADERS.map((r) => (
+              <div key={r.name} className="py-1.5">
+                <div className="flex items-center gap-2">
+                  <span className={'text-xs flex-1 min-w-0 truncate ' + (r.mine ? 'text-orange-300 font-medium' : '')}>{r.name}</span>
+                  <span className="text-xs text-zinc-300">{num(r.v)}</span>
+                </div>
+                <div className="h-1.5 rounded-full bg-zinc-800/60 overflow-hidden mt-1">
+                  <div className={'h-full rounded-full ' + (r.mine ? 'bg-gradient-to-r from-orange-600 to-orange-400' : 'bg-zinc-600')} style={{ width: Math.round(r.v / MAX_REGION * 100) + '%' }} />
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="text-[11px] text-slate-600 mt-4 mb-2 text-center">

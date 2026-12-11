@@ -36,7 +36,7 @@ export default function Feed() {
             key={f.k}
             onClick={() => setFilter(f.k)}
             className={'shrink-0 px-3.5 py-1.5 rounded-full text-sm border transition-colors ' +
-              (filter === f.k ? 'bg-orange-500 border-orange-500 text-white' : 'bg-slate-900 border-slate-700 text-slate-300')}
+              (filter === f.k ? 'bg-orange-500 border-orange-500 text-white' : 'bg-zinc-900/70 border-white/10 text-zinc-300')}
           >
             {f.l}
           </button>
@@ -46,7 +46,7 @@ export default function Feed() {
       <div className="space-y-3">
         {items.map((p) => <PostCard key={p.id} post={p} />)}
         {loading && <div className="py-10 text-center text-slate-500 text-sm">Загрузка…</div>}
-        {!loading && !items.length && <div className="py-16 text-center text-slate-500">{filter === 'subscriptions' ? 'Вы ещё ни на кого не подписаны. Подпишитесь на авто в Базе машин или в БЖ.' : 'Пока пусто. Стань первым — напиши в БЖ из Гаража.'}</div>}
+        {!loading && !items.length && <div className="py-16 text-center text-slate-500">{filter === 'subscriptions' ? 'Вы ещё ни на кого не подписаны. Подпишитесь на авто в Базе машин или в БЖ.' : 'Пока пусто. Стань первым — напиши в БЖ из Паркинга.'}</div>}
         {hasMore && !loading && (
           <button onClick={more} className="btn-ghost w-full">Показать ещё</button>
         )}

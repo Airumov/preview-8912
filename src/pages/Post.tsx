@@ -6,6 +6,7 @@ import type { Comment, Post } from '../lib/types';
 import { fmtDate, money, num, timeAgo } from '../lib/utils';
 import { CATS, DealerBadge } from '../components/PostCard';
 import { isImgUrl } from '../components/Photo';
+import { Gauge, Hash } from 'lucide-react';
 
 function CommentView({ c, all, onReply, onDelete, depth }: { c: Comment; all: Comment[]; onReply: (c: Comment) => void; onDelete: (c: Comment) => void; depth: number }) {
   const { user } = useAuth();
@@ -109,8 +110,8 @@ export default function Post() {
 
         <h1 className="px-4 text-xl font-bold leading-snug">{post.title}</h1>
         <div className="flex flex-wrap gap-2 px-4 pt-2">
-          {post.mileage != null && <span className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">{num(post.mileage)} км</span>}
-          {post.tags.map((t) => <span key={t} className="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-400">#{t}</span>)}
+          {post.mileage != null && <span className="chip"><Gauge size={11} /> {num(post.mileage)} км</span>}
+          {post.tags.map((t) => <span key={t} className="chip text-zinc-400"><Hash size={11} />{t}</span>)}
         </div>
 
         {post.photos[0] && (

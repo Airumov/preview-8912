@@ -6,6 +6,7 @@ import { useAuth } from '../App';
 import type { Car } from '../lib/types';
 import { fmtDate, num } from '../lib/utils';
 import { isImgUrl } from '../components/Photo';
+import { FileCheck, Gauge, Wrench } from 'lucide-react';
 
 function AddCarModal({ onClose, onAdded }: { onClose: () => void; onAdded: () => void }) {
   const [form, setForm] = useState({ vin: '', make: '', model: '', year: '', generation: '', engine: '' });
@@ -56,7 +57,7 @@ function AddCarModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
             {photo && <img src={URL.createObjectURL(photo)} className="mt-2 h-20 rounded-xl object-cover" alt="" />}
           </label>
           {err && <div className="text-sm text-red-400">{err}</div>}
-          <button onClick={submit} disabled={busy} className="btn-primary w-full">{busy ? 'Добавляем…' : 'Добавить в конюшню'}</button>
+          <button onClick={submit} disabled={busy} className="btn-primary w-full">{busy ? 'Добавляем…' : 'Добавить в паркинг'}</button>
         </div>
       </div>
     </div>
@@ -75,8 +76,8 @@ export default function Garage() {
   if (!user) {
     return (
       <div className="py-16 text-center">
-        <div className="text-5xl mb-4">🏠</div>
-        <p className="text-slate-400 mb-4">Конюшня доступна после входа</p>
+        <div className="text-5xl mb-4">🚗</div>
+        <p className="text-slate-400 mb-4">Паркинг доступен после входа</p>
         <Link to="/login" className="btn-primary">Войти</Link>
       </div>
     );
@@ -101,7 +102,7 @@ export default function Garage() {
   return (
     <div>
       <div className="flex items-center justify-between mb-3">
-        <h1 className="text-xl font-bold">Конюшня</h1>
+        <h1 className="text-xl font-bold">Паркинг</h1>
         <button onClick={() => setShowAdd(true)} className="btn-primary text-sm">＋ Авто</button>
       </div>
 
@@ -135,20 +136,24 @@ export default function Garage() {
               </div>
 
               {hasDrafts && (
-                <div className="mx-4 mb-3 rounded-xl border border-orange-500/40 bg-orange-500/10 p-3">
-                  <div className="text-sm font-semibold text-orange-300">🔧 Новый визит на сервис (из 1С)</div>
-                  {(c.draftPosts || []).map((d) => (
-                    <div key={d.id} className="flex items-center gap-2 mt-2 text-xs text-slate-300">
-                      <span className="min-w-0 truncate flex-1">{d.title}{d.orderNumber ? ` · ${d.orderNumber}` : ''} · {num(d.mileage ?? null)} км</span>
-                      <Link to={`/garage/draft/${d.id}`} className="btn-primary text-xs px-3 py-1.5 shrink-0">Оформить и опубликовать</Link>
+                <div className="mx-4 mb-3 rounded-xl p-[1px] bg-gradient-to-r from-orange-500/80 via-amber-400/50 to-emerald-500/40">
+                  <div className="rounded-xl bg-orange-500/10 p-3">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-orange-300">
+                      <FileCheck size={16} /> Новый заказ-наряд из 1С готов к публикации
                     </div>
-                  ))}
+                    {(c.draftPosts || []).map((d) => (
+                      <div key={d.id} className="flex items-center gap-2 mt-2 text-xs text-zinc-300">
+                        <span className="min-w-0 truncate flex-1">{d.title}{d.orderNumber ? ` · ${d.orderNumber}` : ''} · {num(d.mileage ?? null)} км</span>
+                        <Link to={`/garage/draft/${d.id}`} className="btn-primary text-xs px-3 py-1.5 shrink-0">Оформить и опубликовать</Link>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
 
               <div className="grid grid-cols-2 gap-2 px-4 pb-2">
-                <div className="bg-slate-800/50 rounded-xl px-3 py-2">
-                  <div className="text-[11px] text-slate-400">Пробег, км</div>
+                <div className="bg-zinc-800/50 border border-white/5 rounded-xl px-3 py-2">
+                  <div className="text-[11px] text-slate-400 flex items-center gap-1"><Gauge size={11} /> Пробег, км</div>
                   <div className="flex items-center gap-1.5">
                     <input className="bg-transparent text-sm font-semibold w-full outline-none" value={mil[c.id] ?? String(c.mileage)}
                       onChange={(e) => setMil((m) => ({ ...m, [c.id]: e.target.value }))} inputMode="numeric" />
@@ -157,8 +162,8 @@ export default function Garage() {
                     )}
                   </div>
                 </div>
-                <div className="bg-slate-800/50 rounded-xl px-3 py-2">
-                  <div className="text-[11px] text-slate-400">Последнее ТО</div>
+                <div className="bg-zinc-800/50 border border-white/5 rounded-xl px-3 py-2">
+                  <div className="text-[11px] text-slate-400 flex items-center gap-1"><Wrench size={11} /> Последнее ТО</div>
                   <div className="text-sm font-semibold">{fmtDate(c.lastServiceAt)}</div>
                 </div>
               </div>
@@ -178,7 +183,7 @@ export default function Garage() {
         })}
         {!cars.length && (
           <div className="py-12 text-center text-slate-500">
-            {scope === 'current' ? 'Конюшня пуста. Добавьте первое авто.' : 'Бывших авто пока нет.'}
+            {scope === 'current' ? 'Паркинг пуст. Добавьте первое авто.' : 'Бывших авто пока нет.'}
             <div className="mt-3"><button onClick={() => setShowAdd(true)} className="btn-primary">＋ Добавить авто</button></div>
           </div>
         )}

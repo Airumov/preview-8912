@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../lib/api';
 import { useAuth } from '../App';
 import { num } from '../lib/utils';
+import { BookOpenText, Car, FileCheck } from 'lucide-react';
 
 const STATUS_LABEL: Record<string, string> = { none: 'Не клиент', client: 'Клиент', vip: 'VIP' };
 const STATUS_CLASS: Record<string, string> = {
@@ -46,7 +47,7 @@ export default function Dealer() {
     <div>
       <h1 className="text-xl font-bold mb-1">Панель дилера</h1>
       <div className="flex items-center justify-between mb-4">
-        <p className="text-xs text-slate-500">Клиенты, конюшни и интеграция 1С</p>
+        <p className="text-xs text-slate-500">Клиенты, паркинги и интеграция 1С</p>
         <Link to="/garage/promo/new" className="btn-primary text-sm">＋ Пост от дилера</Link>
       </div>
 
@@ -54,9 +55,9 @@ export default function Dealer() {
 
       {summary && (
         <div className="grid grid-cols-3 gap-2 text-center">
-          <div className="card py-3"><div className="text-lg font-bold">{summary.cars}</div><div className="text-[11px] text-slate-400">авто в конюшнях</div></div>
-          <div className="card py-3"><div className="text-lg font-bold">{summary.bj}</div><div className="text-[11px] text-slate-400">активных БЖ</div></div>
-          <div className="card py-3"><div className="text-lg font-bold">{summary.visits}</div><div className="text-[11px] text-slate-400">визитов из 1С</div></div>
+          <div className="card py-3"><Car size={16} className="mx-auto text-orange-400 mb-1" /><div className="text-lg font-bold">{summary.cars}</div><div className="text-[11px] text-slate-400">авто в паркингах</div></div>
+          <div className="card py-3"><BookOpenText size={16} className="mx-auto text-sky-300 mb-1" /><div className="text-lg font-bold">{summary.bj}</div><div className="text-[11px] text-slate-400">активных БЖ</div></div>
+          <div className="card py-3"><FileCheck size={16} className="mx-auto text-emerald-400 mb-1" /><div className="text-lg font-bold">{summary.visits}</div><div className="text-[11px] text-slate-400">визитов из 1С</div></div>
         </div>
       )}
 

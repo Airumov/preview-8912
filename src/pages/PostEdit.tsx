@@ -111,7 +111,7 @@ export default function PostEdit() {
 
   return (
     <div>
-      <Link to="/garage" className="text-sm text-slate-400">← Конюшня</Link>
+      <Link to="/garage" className="text-sm text-slate-400">← Паркинг</Link>
       {post?.status === 'draft_1c' && (
         <div className="card border-orange-500/40 bg-orange-500/10 p-3 mt-2">
           <div className="text-sm font-semibold text-orange-300">🔧 Черновик из 1С{post.orderNumber ? ` · заказ-наряд ${post.orderNumber}` : ''}</div>
