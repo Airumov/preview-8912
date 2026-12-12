@@ -68,15 +68,27 @@ function carRating(carId: number) {
   return { rating: Math.min(5, Math.round(raw * 10) / 10), postsCount: posts.length, likes, comments, subs, lastPostAt };
 }
 
+function normArr(v: any): any[] {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string' && v.trim().startsWith('[')) {
+    try { const r = JSON.parse(v); return Array.isArray(r) ? r : []; } catch { return []; }
+  }
+  return [];
+}
+
 function enrich(p: any, uid: number) {
   return {
     ...p,
+    photos: normArr(p.photos),
+    tags: normArr(p.tags),
+    works: normArr(p.works),
+    parts: normArr(p.parts),
     likes: db.likes.filter((l: any) => l.postId === p.id).length,
     liked: db.likes.some((l: any) => l.postId === p.id && l.userId === uid),
     commentsCount: db.comments.filter((c: any) => c.postId === p.id).length,
     carSubs: p.carId ? db.subs.filter((s: any) => s.carId === p.carId).length : 0,
     carSubscribed: p.carId ? db.subs.some((s: any) => s.carId === p.carId && s.userId === uid) : false,
-    car: p.car ? db.cars.find((c: any) => c.id === p.car) || null : null,
+    car: p.carId ? db.cars.find((c: any) => c.id === p.carId) || null : null,
     author: db.users.find((u: any) => u.id === p.authorId) || null,
   };
 }
@@ -156,7 +168,7 @@ export const demoApi: Record<string, (method: string, path: string, body: any) =
     const clean = apiPath.split('?')[0];
     const qs = new URLSearchParams(apiPath.split('?')[1] || '');
     const me = findUser();
-    const needAuth = () => { if (!me) throw new Error('Войдите в демо-режиме (код 1234)'); return me; };
+    const needAuth = () => { if (!me) throw new Error('Требуется вход'); return me; };
 
     if (method === 'POST' && clean === '/auth/request-code') {
       if ((body?.password || '') !== 'Ravage') throw new Error('Неверный пароль доступа');
@@ -248,12 +260,16 @@ export const demoApi: Record<string, (method: string, path: string, body: any) =
       const items = list.slice((page - 1) * 10, page * 10).map((p: any) => enrich(p, me?.id || 0));
       return Promise.resolve({ items, total, page, hasMore: page * 10 < total });
     }
-    if (method === 'GET' && clean.startsWith('/posts/')) {
+    if (method === 'GET' && clean.startsWith('/posts/') && !clean.endsWith('/comments')) {
       const p = db.posts.find((x: any) => x.id === Number(clean.split('/')[2]));
       if (!p) return Promise.reject(new Error('not found'));
       if (p.status === 'draft_1c' && p.authorId !== me?.id) return Promise.reject(new Error('forbidden'));
       if (p.authorId !== me?.id) p.views++;
-      return Promise.resolve({ ...enrich(p, me?.id || 0), views: p.views });
+      const postComments = db.comments.filter((c: any) => c.postId === p.id).sort((a: any, b: any) => a.createdAt.localeCompare(b.createdAt)).map((c: any) => ({
+        ...c,
+        author: { id: c.authorId, name: db.users.find((u: any) => u.id === c.authorId)?.name || '?', avatarUrl: db.users.find((u: any) => u.id === c.authorId)?.avatarUrl || null, dealerStatus: db.users.find((u: any) => u.id === c.authorId)?.dealerStatus || 'none' },
+      }));
+      return Promise.resolve({ ...enrich(p, me?.id || 0), views: p.views, comments: postComments });
     }
     if (method === 'POST' && clean === '/posts') {
       const u = needAuth();

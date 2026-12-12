@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { api, isDemo } from '../lib/api';
+import { api } from '../lib/api';
 import { useAuth } from '../App';
 
 export default function Login() {
@@ -8,7 +8,6 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [code, setCode] = useState('');
   const [step, setStep] = useState<1 | 2>(1);
-  const [devCode, setDevCode] = useState('');
   const [err, setErr] = useState('');
   const { setUser } = useAuth();
   const navigate = useNavigate();
@@ -19,7 +18,6 @@ export default function Login() {
     if (!password.trim()) return setErr('Укажите пароль доступа');
     try {
       const r = await api.requestCode(contact.trim(), password.trim());
-      setDevCode(r.devCode || '');
       setStep(2);
     } catch (e: any) { setErr(e.message); }
   };
@@ -39,6 +37,7 @@ export default function Login() {
         <div className="text-6xl mb-3">🏎</div>
         <h1 className="text-2xl font-bold">Ипподром</h1>
         <p className="text-slate-400 text-sm mt-1">Паркинг, бортжурнал и сервисная история от вашего дилера</p>
+      <p className="text-xs text-slate-500 mt-2">Закрытое тестирование. Введите пароль доступа</p>
       </div>
 
       <div className="card p-4 space-y-3">
@@ -56,12 +55,9 @@ export default function Login() {
           <div>
             <label className="label">Код из SMS</label>
             <input className="input text-center text-xl tracking-widest" inputMode="numeric" maxLength={4} value={code} onChange={(e) => setCode(e.target.value)} />
-            {devCode && <div className="text-xs text-orange-300 mt-2">Демо-режим: код <b>{devCode}</b></div>}
-            {!devCode && <div className="text-xs text-slate-500 mt-2">Введите код из SMS/email</div>}
+            <div className="text-xs text-slate-500 mt-2">Введите код из SMS/email</div>
           </div>
         )}
-
-        {isDemo() && <div className="text-xs text-orange-300">Автономный демо-режим: пароль <b>Ravage</b>, код <b>1234</b>, вход как админ.</div>}
 
         {err && <div className="text-sm text-red-400">{err}</div>}
 

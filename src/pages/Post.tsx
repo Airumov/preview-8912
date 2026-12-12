@@ -5,7 +5,7 @@ import { useAuth } from '../App';
 import type { Comment, Post } from '../lib/types';
 import { fmtDate, money, num, timeAgo } from '../lib/utils';
 import { CATS, DealerBadge } from '../components/PostCard';
-import { isImgUrl } from '../components/Photo';
+import { PostPhoto } from '../components/Photo';
 import { Gauge, Hash } from 'lucide-react';
 
 function CommentView({ c, all, onReply, onDelete, depth }: { c: Comment; all: Comment[]; onReply: (c: Comment) => void; onDelete: (c: Comment) => void; depth: number }) {
@@ -14,8 +14,8 @@ function CommentView({ c, all, onReply, onDelete, depth }: { c: Comment; all: Co
   return (
     <div className={depth ? 'ml-5 border-l border-slate-800 pl-3 mt-3' : 'mt-4 first:mt-0'}>
       <div className="flex items-center gap-2">
-        <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-sm">{c.author.avatarUrl || '🙂'}</div>
-        <span className="text-sm font-medium">{c.author.name} <DealerBadge status={c.author?.dealerStatus} /></span>
+        <div className="w-7 h-7 rounded-full bg-slate-800 flex items-center justify-center text-sm">{c.author?.avatarUrl || '🙂'}</div>
+        <span className="text-sm font-medium">{c.author?.name || '—'} <DealerBadge status={c.author?.dealerStatus} /></span>
         <span className="text-xs text-slate-500">{timeAgo(c.createdAt)}</span>
       </div>
       <p className="text-sm text-slate-200 mt-1">{c.text}</p>
@@ -38,14 +38,21 @@ export default function Post() {
   const [comments, setComments] = useState<Comment[]>([]);
   const [text, setText] = useState('');
   const [replyTo, setReplyTo] = useState<Comment | null>(null);
+  const [error, setError] = useState('');
 
   const load = () => {
-    api.post(Number(id)).then(setPost).catch(() => {});
-    api.comments(Number(id)).then(setComments);
+    setError('');
+    api.post(Number(id)).then(setPost).catch(() => setError('Пост не найден или недоступен'));
+    api.comments(Number(id)).then(setComments).catch(() => setComments([]));
   };
   useEffect(load, [id]);
 
+  if (error) return <div className="py-20 text-center text-slate-500">{error}</div>;
   if (!post) return <div className="py-20 text-center text-slate-500">Загрузка…</div>;
+  const photos: string[] = Array.isArray(post.photos) ? post.photos : [];
+  const tags: string[] = Array.isArray(post.tags) ? post.tags : [];
+  const works: any[] = Array.isArray(post.works) ? post.works : [];
+  const parts: any[] = Array.isArray(post.parts) ? post.parts : [];
 
   const like = async () => {
     if (!user) { window.dispatchEvent(new Event('need-auth')); return; }
@@ -111,23 +118,21 @@ export default function Post() {
         <h1 className="px-4 text-xl font-bold leading-snug">{post.title}</h1>
         <div className="flex flex-wrap gap-2 px-4 pt-2">
           {post.mileage != null && <span className="chip"><Gauge size={11} /> {num(post.mileage)} км</span>}
-          {post.tags.map((t) => <span key={t} className="chip text-zinc-400"><Hash size={11} />{t}</span>)}
+          {tags.map((t) => <span key={t} className="chip text-zinc-400"><Hash size={11} />{t}</span>)}
         </div>
 
-        {post.photos[0] && (
+        {photos[0] && (
           <div className="mt-3">
-            {isImgUrl(post.photos[0])
-              ? <img src={post.photos[0]} alt="" className="w-full max-h-96 object-cover" />
-              : <div className="h-44 flex items-center justify-center text-7xl bg-gradient-to-br from-slate-800 to-slate-900">{post.photos[0]}</div>}
+            <PostPhoto photo={photos[0]} className="max-h-96" />
           </div>
         )}
 
         {post.text && <p className="p-4 text-[15px] leading-relaxed whitespace-pre-line">{post.text}</p>}
 
-        {(post.works.length > 0 || post.parts.length > 0) && (
+        {works.length > 0 || parts.length > 0 ? (
           <div className="mx-4 mb-4 rounded-xl bg-slate-800/50 p-3">
             <div className="text-xs uppercase tracking-wide text-slate-400 mb-2">Работы и запчасти{costsVisible ? '' : ' (цены скрыты владельцем)'}</div>
-            {[...post.works.map((w) => [w.name, w.cost, 'работа'] as const), ...post.parts.map((x) => [x.name, x.cost, 'запчасть'] as const)].map(([name, cost, kind], i) => (
+            {[...works.map((w) => [w.name, w.cost, 'работа'] as const), ...parts.map((x) => [x.name, x.cost, 'запчасть'] as const)].map(([name, cost, kind], i) => (
               <div key={i} className="flex justify-between items-center py-1 text-sm border-b border-slate-800 last:border-0">
                 <span className="pr-2">{kind === 'запчасть' ? '⚙️ ' : '🔧 '}{name}</span>
                 {costsVisible && cost != null && <span className="text-slate-300 shrink-0">{money(cost as number)}</span>}
@@ -140,11 +145,11 @@ export default function Post() {
             )}
             {post.orderNumber && user?.id === post.authorId && <div className="text-[11px] text-slate-500 mt-2">Заказ-наряд: {post.orderNumber} · визит {fmtDate(post.visitDate)}</div>}
           </div>
-        )}
+        ) : null}
 
         <div className="flex items-center gap-5 p-4 text-sm text-slate-400 border-t border-slate-800">
-          <button onClick={like} className={'flex items-center gap-1.5 ' + (post.liked ? 'text-orange-400' : '')}>{post.liked ? '❤️' : '🤍'} {post.likes}</button>
-          <span>💬 {post.commentsCount}</span>
+          <button onClick={like} className={'flex items-center gap-1.5 ' + (post.liked ? 'text-orange-400' : '')}>{post.liked ? '❤️' : '🤍'} {post.likes ?? 0}</button>
+          <span>💬 {post.commentsCount ?? 0}</span>
           <span>👁 {num(post.views)}</span>
           {user && (post.authorId === user.id || ['dealer', 'admin'].includes(user.role || '')) && (
             <button onClick={delPost} className="ml-auto text-xs text-red-400/80 shrink-0">🗑 Удалить</button>
@@ -155,7 +160,7 @@ export default function Post() {
       <h2 className="text-sm font-semibold text-slate-400 uppercase tracking-wide mt-6 mb-1">Комментарии</h2>
       {replyTo && (
         <div className="text-xs text-slate-400 mb-2 flex items-center gap-2">
-          Ответ для {replyTo.author.name}
+          Ответ для {replyTo.author?.name || '—'}
           <button onClick={() => setReplyTo(null)} className="text-orange-400">отменить</button>
         </div>
       )}

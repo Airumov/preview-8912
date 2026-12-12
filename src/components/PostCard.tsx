@@ -5,7 +5,7 @@ import type { Post } from '../lib/types';
 import { api } from '../lib/api';
 import { useAuth } from '../App';
 import { timeAgo, money, num } from '../lib/utils';
-import { isImgUrl } from './Photo';
+import { Cover } from './Photo';
 
 export const CATS: Record<string, string> = { service: 'ТО и сервис', tuning: 'Тюнинг', purchases: 'Покупки', other: 'Разное' };
 const CAT_ICONS: Record<string, any> = { service: Wrench, tuning: Sparkles, purchases: ShoppingBag };
@@ -16,14 +16,7 @@ const CAT_COLORS: Record<string, string> = {
   other: 'bg-zinc-700/40 text-zinc-300 border-white/5',
 };
 
-export function Cover({ photo, className = 'h-40' }: { photo?: string; className?: string }) {
-  if (!photo) return null;
-  return isImgUrl(photo) ? (
-    <img src={photo} alt="" className={'w-full object-cover ' + className} />
-  ) : (
-    <div className={'w-full flex items-center justify-center text-6xl bg-gradient-to-br from-zinc-800 to-zinc-900 ' + className}>{photo}</div>
-  );
-}
+export { Cover };
 
 export function DealerBadge({ status }: { status?: string }) {
   if (status !== 'client' && status !== 'vip') return null;
@@ -38,7 +31,7 @@ export default function PostCard({ post }: { post: Post }) {
   const { user } = useAuth();
   const [liked, setLiked] = useState(!!post.liked);
   const [likes, setLikes] = useState(post.likes);
-  const cover = post.photos?.[0];
+  const cover = Array.isArray(post.photos) ? post.photos[0] : undefined;
   const CatIcon = CAT_ICONS[post.category] || null;
 
   const like = async () => {
@@ -54,7 +47,7 @@ export default function PostCard({ post }: { post: Post }) {
       <div className={(post.isPromo ? 'card overflow-hidden bg-zinc-900 border-0' : 'card overflow-hidden')}>
         <Link to={`/posts/${post.id}`}>
           <div className="flex items-center gap-3 p-4 pb-0">
-            <div className="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-lg shrink-0">{post.author.avatarUrl || '🙂'}</div>
+            <div className="w-10 h-10 rounded-full bg-zinc-800 border border-white/10 flex items-center justify-center text-lg shrink-0">{post.author?.avatarUrl || '🙂'}</div>
             <div className="min-w-0">
               <div className="text-sm font-medium truncate">{post.author?.name || '—'} <DealerBadge status={post.author?.dealerStatus} /></div>
               <div className="text-xs text-slate-400 truncate">{post.car ? `${post.car.make} ${post.car.model} · ` : ''}{timeAgo(post.publishedAt || post.createdAt)}</div>

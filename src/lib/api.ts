@@ -57,6 +57,15 @@ const VIN_HINTS: Record<string, Partial<Car>> = {
   Z94: { make: 'Kia', model: 'Rio X', year: 2021, engine: '1.6 (123 л.с.)' },
 };
 
+// Нормализация полей-массивов: любой источник (бэкенд/демо/старый localStorage) может вернуть JSON-строку.
+const asArr = (v: any): any[] => {
+  if (Array.isArray(v)) return v;
+  if (typeof v === 'string' && v.trim().startsWith('[')) {
+    try { const r = JSON.parse(v); return Array.isArray(r) ? r : []; } catch { return []; }
+  }
+  return [];
+};
+
 export const api = {
   requestCode: (contact: string, password: string) => req('POST', '/api/auth/request-code', { contact, password }),
 
@@ -100,14 +109,20 @@ export const api = {
   makes: () => req('GET', '/api/catalog/makes'),
 
   posts: (feed: Feed = 'all', page = 1) => req('GET', `/api/posts?feed=${feed}&page=${page}`),
-  post: (id: number) => req('GET', `/api/posts/${id}`),
+  post: async (id: number) => {
+    const p: any = await req('GET', `/api/posts/${id}`);
+    return { ...p, photos: asArr(p.photos), tags: asArr(p.tags), works: asArr(p.works), parts: asArr(p.parts), likes: p.likes ?? 0, commentsCount: p.commentsCount ?? 0, views: p.views ?? 0 };
+  },
   createPost: (data: any) => req('POST', '/api/posts', data),
   updatePost: (id: number, patch: any) => req('PATCH', `/api/posts/${id}`, patch),
   publishPost: (id: number) => req('POST', `/api/posts/${id}/publish`),
   deletePost: (id: number) => req('DELETE', `/api/posts/${id}`),
   deleteComment: (id: number) => req('DELETE', `/api/comments/${id}`),
   like: (id: number) => req('POST', `/api/posts/${id}/like`),
-  comments: (id: number) => req('GET', `/api/posts/${id}/comments`),
+  comments: async (id: number) => {
+    const cs = await req('GET', `/api/posts/${id}/comments`);
+    return Array.isArray(cs) ? cs : [];
+  },
   addComment: (id: number, text: string, parentId?: number | null) => req('POST', `/api/posts/${id}/comments`, { text, parentId }),
 
   dealerSummary: () => req('GET', '/api/dealer/summary'),
