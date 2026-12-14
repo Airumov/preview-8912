@@ -72,8 +72,8 @@ export default function Layout() {
   };
 
   return (
-    <div className="min-h-full">
-      <header className="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-md border-b border-white/10 safe-top">
+    <div className="min-h-[100dvh] flex flex-col" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd}>
+      <header className="fixed top-0 inset-x-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-white/10 safe-top">
         <div className="max-w-2xl mx-auto px-4 h-14 flex items-center gap-2">
           <Link to="/profile" className="flex items-center gap-2.5 min-w-0 mr-auto group">
             <span className="w-9 h-9 rounded-full bg-zinc-800 border border-white/10 group-hover:border-orange-500/60 transition-colors flex items-center justify-center text-lg shrink-0">
@@ -94,15 +94,13 @@ export default function Layout() {
 
       <main
         key={anim?.n ?? 0}
-        className={'max-w-2xl mx-auto px-3 pb-28 pt-4 ' + (anim ? (anim.dir === 'right' ? 'slide-anim-right' : 'slide-anim-left') : '')}
-        onTouchStart={onTouchStart}
-        onTouchEnd={onTouchEnd}
+        className={'flex-1 w-full max-w-2xl mx-auto px-3 pb-28 pt-[calc(4.5rem+env(safe-area-inset-top,0px))] ' + (anim ? (anim.dir === 'right' ? 'slide-anim-right' : 'slide-anim-left') : '')}
         onAnimationEnd={(e) => { if (e.target === e.currentTarget) setAnim(null); }}
       >
         {ready ? <Outlet /> : <div className="py-20 text-center text-slate-500">Загрузка…</div>}
       </main>
 
-      <nav className="fixed bottom-0 inset-x-0 z-40 bg-slate-950/85 backdrop-blur-md border-t border-white/10 safe-bottom">
+      <nav className="fixed bottom-0 inset-x-0 z-50 bg-slate-950/85 backdrop-blur-md border-t border-white/10 safe-bottom">
         <div className="max-w-2xl mx-auto flex px-2">
           {items.map((it) => (
             <NavLink
