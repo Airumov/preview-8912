@@ -22,3 +22,9 @@ body {
   .label { @apply block text-xs uppercase tracking-wide text-slate-400 mb-1.5; }
   .chip { @apply inline-flex items-center gap-1 text-[11px] px-2 py-0.5 rounded-full bg-zinc-800/80 border border-white/5 text-zinc-300; }
 }
+
+/* P-09: смена вкладок — лёгкий слайд 220ms ease-out (свайп и нижняя навигация) */
+@keyframes slide-in-right { from { opacity: 0; transform: translateX(28px); } to { opacity: 1; transform: none; } }
+@keyframes slide-in-left { from { opacity: 0; transform: translateX(-28px); } to { opacity: 1; transform: none; } }
+.slide-anim-right { animation: slide-in-right 0.22s ease-out; }
+.slide-anim-left { animation: slide-in-left 0.22s ease-out; }
