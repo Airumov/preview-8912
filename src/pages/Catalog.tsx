@@ -22,13 +22,11 @@ export default function Catalog() {
   const [make, setMake] = useState('');
   const [sort, setSort] = useState('rating');
   const [items, setItems] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const [makes, setMakes] = useState<string[]>([]);
 
   useEffect(() => { api.makes().then(setMakes).catch(() => {}); }, []);
   useEffect(() => {
-    setLoading(true);
-    const t = setTimeout(() => api.catalog({ q, make, sort }).then(setItems).catch(() => {}).finally(() => setLoading(false)), 150);
+    const t = setTimeout(() => api.catalog({ q, make, sort }).then(setItems).catch(() => {}), 150);
     return () => clearTimeout(t);
   }, [q, make, sort]);
 
@@ -77,8 +75,7 @@ export default function Catalog() {
             </div>
           </Link>
         ))}
-        {loading && <div className="py-10 text-center text-slate-500 text-sm">Загрузка…</div>}
-        {!loading && !items.length && <div className="py-16 text-center text-slate-500">Ничего не найдено</div>}
+        {!items.length && <div className="py-16 text-center text-slate-500">Ничего не найдено</div>}
       </div>
     </div>
   );

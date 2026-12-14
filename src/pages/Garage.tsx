@@ -36,7 +36,7 @@ function AddCarModal({ onClose, onAdded }: { onClose: () => void; onAdded: () =>
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" data-no-swipe onClick={onClose}>
+    <div className="fixed inset-0 z-50 bg-black/70 flex items-end sm:items-center justify-center" onClick={onClose}>
       <div className="card w-full sm:max-w-md p-4 rounded-b-none sm:rounded-2xl max-h-[85vh] overflow-y-auto" onClick={(e) => e.stopPropagation()}>
         <h3 className="font-bold text-lg mb-3">Добавить авто</h3>
         <div className="space-y-3">
@@ -68,15 +68,10 @@ export default function Garage() {
   const { user } = useAuth();
   const [scope, setScope] = useState<'current' | 'former'>('current');
   const [cars, setCars] = useState<Car[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showAdd, setShowAdd] = useState(false);
   const [mil, setMil] = useState<Record<number, string>>({});
 
-  useEffect(() => {
-    if (!user) { setCars([]); setLoading(false); return; }
-    setLoading(true);
-    api.cars(scope).then(setCars).catch(() => {}).finally(() => setLoading(false));
-  }, [user, scope]);
+  useEffect(() => { if (user) api.cars(scope).then(setCars).catch(() => {}); }, [user, scope]);
 
   if (!user) {
     return (
@@ -186,8 +181,7 @@ export default function Garage() {
             </div>
           );
         })}
-        {loading && <div className="py-12 text-center text-slate-500 text-sm">Загрузка…</div>}
-        {!loading && !cars.length && (
+        {!cars.length && (
           <div className="py-12 text-center text-slate-500">
             {scope === 'current' ? 'Паркинг пуст. Добавьте первое авто.' : 'Бывших авто пока нет.'}
             <div className="mt-3"><button onClick={() => setShowAdd(true)} className="btn-primary">＋ Добавить авто</button></div>
